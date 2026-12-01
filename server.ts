@@ -7,6 +7,9 @@ import { GoogleGenAI } from "@google/genai";
 const data = JSON.parse(readFileSync(path.join(process.cwd(), "lai-suat.json"), "utf-8"));
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 const nhoKhach = new Map<number, { soTien: number; coGT: boolean }>();
+function log(...args: any[]) {
+  console.log(`[${new Date().toLocaleString('vi-VN')}]`, ...args);
+}
 
 async function hieuCauKhachAI(cau: string): Promise<{ soTien: number; coGT: boolean }> {
   if (!process.env.GEMINI_API_KEY) return hieuCauKhachCu(cau);
@@ -112,12 +115,14 @@ const server = createServer(async (req, res) => {
         if (!msg || !msg.text) { res.writeHead(200); res.end("ok"); return; }
         const chatId = msg.chat.id;
         const cau = msg.text;
+log(`TELEGRAM - Chat ${chatId} hoi:`, cau);
         if (cau === "/start") {
           await guiTelegram(chatId, "Da, em chao chi a! 👋\nEm la Agent Tinh Lai cua Tan Phu.\nChi cu nhan nhu dang noi chuyen voi em vay, vi du:\n'Gui 200 trieu cong them 2 toi co nguoi gioi thieu thi duoc bao nhieu?'\nEm tinh cho chi lien a!");
           res.writeHead(200); res.end("ok"); return;
         }
        // const { soTien, coGT } = await hieuCauKhachAI(cau);
        let { soTien, coGT } = await hieuCauKhachAI(cau);
+       log(`KET QUA - soTien: ${soTien} - coGT: ${coGT} - lai: ${kq.laiSuat}%`);
 const lanTruoc = nhoKhach.get(chatId);
 if (cau.toLowerCase().includes("them") && lanTruoc && soTien > 0) {
   soTien = lanTruoc.soTien + soTien;
@@ -130,7 +135,9 @@ if (soTien > 0) nhoKhach.set(chatId, { soTien, coGT });
           const kq = tinhLai(soTien, coGT);
           await guiTelegram(chatId, `Da, em tinh cho chi roi a! 📝\nChi gui: ${soTien.toLocaleString("vi-VN")}d\nLai suat: ${kq.laiSuat}%/nam 📈\nTien lai 1 nam: ${kq.tienLai.toLocaleString("vi-VN")}d 💰\n\n${coGT ? "Da co coupon gioi thieu 2.6% roi chi a." : "Chua co coupon chi a. Neu chi co nguoi gioi thieu, chi se duoc them 2.6% nua do chi."}\nChi co muon em tinh them truong hop khac cho chi khong a?`);
         }
-      } catch (e) { console.log("Telegram loi:", e); }
+     } catch (e) {
+  log(`LOI TELEGRAM:`, e);
+}
       res.writeHead(200); res.end("ok");
     });
     return;
