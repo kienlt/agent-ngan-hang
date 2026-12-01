@@ -122,7 +122,7 @@ log(`TELEGRAM - Chat ${chatId} hoi:`, cau);
         }
        // const { soTien, coGT } = await hieuCauKhachAI(cau);
        let { soTien, coGT } = await hieuCauKhachAI(cau);
-       log(`KET QUA - soTien: ${soTien} - coGT: ${coGT} - lai: ${kq.laiSuat}%`);
+      log(`KET QUA - soTien: ${soTien} - coGT: ${coGT}`);
 const lanTruoc = nhoKhach.get(chatId);
 if (cau.toLowerCase().includes("them") && lanTruoc && soTien > 0) {
   soTien = lanTruoc.soTien + soTien;
